@@ -2,18 +2,28 @@ import streamlit as st
 import pandas as pd
 import firebase_admin
 import psycopg2
-from db_config import *
 
 from firebase_admin import credentials
 from firebase_admin import firestore
 
+# -----------------------------------
+# CONFIGURACIÓN SECRETS
+# -----------------------------------
+
+DB_HOST = st.secrets["DB_HOST"]
+DB_PORT = st.secrets["DB_PORT"]
+DB_NAME = st.secrets["DB_NAME"]
+DB_USER = st.secrets["DB_USER"]
+DB_PASSWORD = st.secrets["DB_PASSWORD"]
 
 # -----------------------------------
 # CONEXIÓN FIREBASE
 # -----------------------------------
 
+firebase_config = dict(st.secrets["firebase"])
+
 if not firebase_admin._apps:
-    cred = credentials.Certificate("firebase_key.json")
+    cred = credentials.Certificate(firebase_config)
     firebase_admin.initialize_app(cred)
 
 db = firestore.client()
@@ -51,6 +61,7 @@ def get_movies():
 
     return pd.DataFrame(movies_list)
 
+
 # -----------------------------------
 # PRUEBA CONEXIÓN POSTGRESQL
 # -----------------------------------
@@ -75,7 +86,6 @@ except Exception as e:
 
 df_movies = get_movies()
 
-
 # -----------------------------------
 # INTERFAZ
 # -----------------------------------
@@ -83,6 +93,7 @@ df_movies = get_movies()
 st.title("Dashboard de Películas")
 
 st.success("Conexión a Firestore exitosa")
+
 if postgres_ok:
 
     st.success("PostgreSQL conectado")
@@ -92,16 +103,6 @@ else:
     st.error(
         f"Error PostgreSQL: {postgres_error}"
     )
-
-show_movies = st.sidebar.checkbox(
-    "Mostrar películas"
-)
-
-if show_movies:
-
-    st.header("Listado de películas")
-
-    st.dataframe(df_movies)
 
 # -----------------------------------
 # BUSCAR PELÍCULA
