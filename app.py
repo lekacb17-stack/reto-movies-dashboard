@@ -105,6 +105,20 @@ else:
     )
 
 # -----------------------------------
+# MOSTRAR PELÍCULAS
+# -----------------------------------
+
+show_movies = st.sidebar.checkbox(
+    "Mostrar películas"
+)
+
+if show_movies:
+
+    st.header("Listado de películas")
+
+    st.dataframe(df_movies)
+
+# -----------------------------------
 # BUSCAR PELÍCULA
 # -----------------------------------
 
